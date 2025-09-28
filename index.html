@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Leveling Grid</title>
+    <style>
+        /* CSS: Cyberpunk Styling & Responsiveness (Unchanged) */
+        :root {
+            --color-bg: #11001c; /* Deep Violet */
+            --color-text: #e0f7fa; /* Light Cyan */
+            --color-accent-1: #00ffcc; /* Neon Green */
+            --color-accent-2: #ff0099; /* Neon Pink */
+            --color-border: #3c0066;
+            --color-shadow: #00ffcc80;
+            --font-mono: 'Inconsolata', 'Fira Code', monospace;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: var(--font-mono);
+            padding: 20px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        h1, h2, h3 {
+            color: var(--color-accent-1);
+            text-shadow: 0 0 5px var(--color-accent-1), 0 0 10px var(--color-accent-1);
+            border-bottom: 2px solid var(--color-border);
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+
+        /* --- UI Elements --- */
+        .controls, .xp-bar-section {
+            background: #1b002c;
+            border: 1px solid var(--color-border);
+            box-shadow: 0 0 10px var(--color-shadow);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .xp-input-group, .save-load-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        input[type="number"], input[type="text"], button, textarea, select {
+            background-color: #2a004a;
+            color: var(--color-accent-1);
+            border: 1px solid var(--color-accent-2);
+            padding: 8px;
+            border-radius: 3px;
+            font-family: var(--font-mono);
+        }
+
+        button {
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 0 5px var(--color-accent-2);
+        }
+
+        button:hover {
+            background-color: var(--color-accent-2);
+            color: var(--color-bg);
+            box-shadow: 0 0 15px var(--color-accent-2);
+        }
+
+        /* --- Level Bar --- */
+        .level-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .level-progress-bar {
+            height: 25px;
+            background: #2a004a;
+            border: 1px solid var(--color-accent-1);
+            margin-top: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-accent-1), var(--color-accent-2));
+            width: 0;
+            transition: width 0.5s ease-out;
+            box-shadow: 0 0 10px var(--color-accent-1);
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--color-bg);
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .next-unlocks {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .next-unlocks img {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--color-accent-2);
+            object-fit: cover;
+        }
+        .next-unlocks span {
+            color: var(--color-accent-2);
+        }
+
+        /* --- Tabs --- */
+        .tabs {
+            display: flex;
+            margin-top: 20px;
+            border-bottom: 2px solid var(--color-border);
+        }
+
+        .tab-button {
+            padding: 10px 15px;
+            cursor: pointer;
+            border: 1px solid var(--color-border);
+            border-bottom: none;
+            background: #2a004a;
+            color: var(--color-text);
+            margin-right: 5px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .tab-button.active {
+            background: var(--color-accent-1);
+            color: var(--color-bg);
+            box-shadow: 0 0 10px var(--color-accent-1);
+        }
+
+        .tab-content {
+            padding: 15px;
+            background: #1b002c;
+            border: 1px solid var(--color-border);
+            box-shadow: inset 0 0 5px var(--color-shadow);
+            min-height: 300px;
+        }
+
+        /* --- Collection Grid --- */
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .character-card {
+            background: #2a004a;
+            padding: 10px;
+            border: 1px solid var(--color-accent-2);
+            text-align: center;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .character-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 15px var(--color-accent-2);
+        }
+
+        .character-card img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border: 2px solid var(--color-accent-1);
+        }
+
+        .locked img {
+            filter: grayscale(100%);
+            opacity: 0.6;
+        }
+
+        .character-card p {
+            margin: 5px 0 0 0;
+            font-size: 0.8em;
+        }
+
+        .link-count {
+            color: var(--color-accent-1);
+            font-weight: bold;
+        }
+        
+        /* --- Link View Modal --- */
+        .link-modal, .large-image-modal, .char-editor-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--color-bg);
+            border: 3px solid var(--color-accent-2);
+            padding: 20px;
+            box-shadow: 0 0 20px var(--color-accent-2);
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+        }
+
+        .link-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: center; /* Center images in the gallery */
+        }
+
+        .link-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            cursor: pointer;
+            border: 1px solid var(--color-border);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .link-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* Default: B&W and blurred */
+            filter: grayscale(100%) blur(3px); 
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+
+        .collected img {
+            /* Color and sharp */
+            filter: none !important; 
+            opacity: 1 !important;
+        }
+
+        .new-tag {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--color-accent-2);
+            color: var(--color-bg);
+            padding: 2px 5px;
+            font-size: 0.7em;
+            font-weight: bold;
+            z-index: 20;
+        }
+        
+        .large-image-modal img {
+            max-width: 80vw;
+            max-height: 80vh;
+            border: 5px solid var(--color-accent-1);
+        }
+
+        /* --- Character Editor --- */
+        .char-editor-overlay .modal-content {
+            width: 400px;
+        }
+        .char-editor-overlay textarea {
+            width: 100%;
+            height: 200px;
+            margin-bottom: 10px;
+        }
+        
+        .sort-filter-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>// SYSTEM OVERRIDE: LEVEL-UP PROTOCOL</h1>
+
+        <div class="controls save-load-group">
+            <button onclick="saveGame()">&#128190; SAVE DATA</button>
+            <button onclick="loadGame()">LOAD DATA</button>
+            <button onclick="resetGame()">FACTORY RESET</button>
+            <span id="save-status" style="color: var(--color-accent-2);"></span>
+        </div>
+
+        <div class="controls xp-bar-section">
+            <div class="level-info">
+                <h2>LEVEL: <span id="current-level">1</span></h2>
+                <div style="font-size: 1.2em;">XP: <span id="current-xp">0</span> / <span id="xp-to-next">3</span></div>
+            </div>
+            
+            <div class="level-progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+                <div class="progress-text" id="progress-text">0%</div>
+            </div>
+
+            <div class="next-unlocks">
+                <span>// NEXT UNLOCKS: Lvl <span id="next-level">?</span></span>
+                <div id="next-unlock-profiles"></div>
+            </div>
+
+            <div class="xp-input-group">
+                <input type="number" id="xp-input" placeholder="Enter XP amount" value="10" min="1">
+                <button onclick="addXP()">INJECT XP</button>
+                <button onclick="toggleCharEditor()">MANAGE CHARACTERS</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <h2>// INVENTORY</h2>
+            <div class="xp-input-group">
+                <span style="color: var(--color-accent-1);">Pack Supply: <span id="pack-count">0</span></span>
+                <button onclick="openPack()">OPEN PACK (5 Links)</button>
+            </div>
+            <div style="margin-top: 15px;">
+                <h3>// LAST DOWNLOADED LINKS</h3>
+                <div class="link-gallery" id="last-pack-gallery">
+                    <p style="font-size: 0.9em; color: var(--color-text);">Open a pack to view new downloads.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('unlocked')" id="unlocked-tab">UNLOCKED CHARACTERS</button>
+            <button class="tab-button" onclick="switchTab('locked')" id="locked-tab">LOCKED CHARACTERS</button>
+            <button class="tab-button" onclick="switchTab('favorites')" id="favorites-tab">FAVORITE LINKS</button>
+        </div>
+
+        <div id="unlocked-content" class="tab-content">
+            <div id="unlocked-controls" class="sort-filter-controls"></div>
+            <div class="collection-grid" id="unlocked-grid"></div>
+        </div>
+        <div id="locked-content" class="tab-content" style="display: none;">
+            <div id="locked-controls" class="sort-filter-controls"></div>
+            <div class="collection-grid" id="locked-grid"></div>
+        </div>
+        <div id="favorites-content" class="tab-content" style="display: none;">
+            <div class="link-gallery" id="favorites-gallery"></div>
+        </div>
+
+    </div>
+    
+    <div id="char-editor-overlay" class="char-editor-overlay">
+        <div class="modal-content">
+            <h3>// Character List Editor</h3>
+            <p>Enter character names, one per line. **To delete a character, simply remove their name from this list.**</p>
+            <textarea id="char-names-input" placeholder="John Doe&#10;Jane Smith&#10;Viper Max..."></textarea>
+            <button onclick="parseCharNames()">SAVE CHARACTER LIST</button>
+            <button onclick="document.getElementById('char-editor-overlay').style.display='none'">CLOSE</button>
+        </div>
+    </div>
+    
+    <div id="link-input-modal" class="link-modal">
+        <div class="modal-content">
+            <h3 id="link-modal-title">// LINK INJECTION: <span id="modal-char-name"></span></h3>
+            <p>Paste image links (URL) for this character, one per line.</p>
+            <textarea id="link-input-textarea" placeholder="https://example.com/link1.jpg&#10;https://example.com/link2.jpg..."></textarea>
+            <button onclick="parseLinks()">INJECT LINKS</button>
+            <button onclick="document.getElementById('link-input-modal').style.display='none'">CLOSE</button>
+        </div>
+    </div>
+    
+    <div id="link-collection-modal" class="link-modal">
+        <div class="modal-content">
+            <h3 id="collection-modal-title">// LINK COLLECTION: <span id="collection-char-name"></span></h3>
+            <p>Total Links: <span id="collection-total-links">0</span> | Collected: <span id="collection-collected-links">0</span></p>
+            <div id="link-collection-gallery" class="link-gallery">
+                </div>
+            <div class="xp-input-group" style="justify-content: center; margin-top: 20px;">
+                <button id="edit-links-button" onclick="openLinkInputModal(gameState.currentViewCharName); document.getElementById('link-collection-modal').style.display='none'">EDIT LINKS</button>
+                <button onclick="document.getElementById('link-collection-modal').style.display='none'; updateUI()">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="image-view-modal" class="large-image-modal" onclick="closeLargeImage(event)">
+        <img id="large-image" src="" alt="Large View">
+        <button id="favorite-button" onclick="toggleFavorite(event)" style="position: absolute; bottom: 10%; right: 10%; z-index: 1001;">&#11088; FAVORITE</button>
+    </div>
+
+    <script>
+        // JS: Game Logic, UI Updates, and Data Persistence
+
+        const XP_FORMULA = level => (4 * level) - 1;
+        const PROFILE_BASE_URL = "https://www.mypornstarbook.net/pornstars/";
+        const MAX_LEVEL = 1000;
+        const MIN_UNLOCK = 15;
+
+        let gameState = {
+            level: 1,
+            currentXP: 0,
+            inventoryPacks: 0,
+            currentViewCharName: null, 
+            sort: { unlocked: 'level_asc', locked: 'level_asc' },
+            filter: { unlocked: '', locked: '' },
+            characters: {},
+            lastPackLinks: [] 
+        };
+
+        // --- Core Game Functions ---
+
+        /** Generates the character profile URL based on the name */
+        function generateProfileUrl(name) {
+            const parts = name.toLowerCase().split(' ');
+            if (parts.length < 2) {
+                const letter = name.toLowerCase().charAt(0);
+                return `${PROFILE_BASE_URL}${letter}/${name.toLowerCase()}/face.jpg`.replace(/\s/g, '_');
+            }
+            const firstInitial = parts[0].charAt(0);
+            const slugName = parts.join('_');
+            return `${PROFILE_BASE_URL}${firstInitial}/${slugName}/face.jpg`;
+        }
+        
+        /** * Generates unlock levels for new characters, assigning random levels between 15 and 1000.
+         * JAVÍTVA: Egyszerû, tiszta véletlenszerû szintkiosztás a 15-1000 tartományban.
+         */
+        function generateCharUnlockLevels(newNames, calledFromEditor = false) {
+            const existingNames = Object.keys(gameState.characters);
+            const namesToProcess = newNames.filter(n => !existingNames.includes(n));
+
+            if (namesToProcess.length === 0) {
+                if (!calledFromEditor) {
+                    saveGame();
+                    updateUI();
+                }
+                return;
+            }
+            
+            namesToProcess.forEach(name => {
+                // Tiszta véletlenszerû szintkiosztás MIN_UNLOCK (15) és MAX_LEVEL (1000) között
+                const unlockLevel = Math.floor(Math.random() * (MAX_LEVEL - MIN_UNLOCK + 1)) + MIN_UNLOCK;
+                
+                gameState.characters[name] = {
+                    unlockLevel: Math.round(unlockLevel),
+                    links: [],
+                    isNew: true 
+                };
+            });
+
+            if (!calledFromEditor) {
+                saveGame();
+                updateUI();
+            }
+        }
+
+        /** Handles XP addition and level-up logic */
+        function addXP() {
+            const xpInput = document.getElementById('xp-input');
+            let xp = parseInt(xpInput.value);
+            
+            if (isNaN(xp) || xp <= 0) {
+                alert("Enter a valid XP amount.");
+                return;
+            }
+            
+            // PACK LOGIC: Get 5 links worth of packs for ANY XP input
+            getPack(5); 
+            
+            let leveledUp = false;
+            
+            gameState.currentXP += xp;
+            
+            while (gameState.level < MAX_LEVEL) {
+                const xpNeeded = XP_FORMULA(gameState.level);
+                if (gameState.currentXP >= xpNeeded) {
+                    gameState.currentXP -= xpNeeded;
+                    gameState.level++;
+                    leveledUp = true;
+                    // PACK LOGIC: Get 10 links worth of packs on level up
+                    getPack(10); 
+                } else {
+                    break;
+                }
+            }
+            
+            xpInput.value = 10; 
+            saveGame();
+            updateUI();
+            
+            if (leveledUp) {
+                alert(`LEVEL UP! Reached Level ${gameState.level}!`);
+            }
+        }
+        
+        /** Adds a pack to the inventory */
+        function getPack(amount) {
+            gameState.inventoryPacks += amount;
+            document.getElementById('pack-count').textContent = gameState.inventoryPacks;
+        }
+
+        /** Opens a pack and collects new links */
+        function openPack() {
+            const packSize = 5;
+            if (gameState.inventoryPacks < packSize) {
+                updateSaveStatus(`NOT ENOUGH PACKS (NEED ${packSize} LINKS).`, 'var(--color-accent-2)');
+                return;
+            }
+            
+            const availableLinks = [];
+            for (const name in gameState.characters) {
+                if (gameState.characters[name].unlockLevel <= gameState.level) { 
+                    gameState.characters[name].links.forEach((link, index) => {
+                        if (!link.collected) {
+                            availableLinks.push({ charName: name, linkIndex: index, url: link.url });
+                        }
+                    });
+                }
+            }
+
+            if (availableLinks.length === 0) {
+                updateSaveStatus("ALL UNLOCKED LINKS COLLECTED.", 'var(--color-accent-2)');
+                return;
+            }
+
+            const linksToCollect = Math.min(packSize, availableLinks.length);
+            
+            // Array to store links collected in this pack
+            const collectedUrlsInPack = []; 
+
+            // Collect random links
+            for (let i = 0; i < linksToCollect; i++) {
+                const randomIndex = Math.floor(Math.random() * availableLinks.length);
+                const selected = availableLinks[randomIndex];
+                
+                const char = gameState.characters[selected.charName];
+                char.links[selected.linkIndex].collected = true;
+                char.links[selected.linkIndex].new = true;
+                
+                collectedUrlsInPack.push(char.links[selected.linkIndex]); 
+                
+                availableLinks.splice(randomIndex, 1);
+            }
+            
+            gameState.inventoryPacks -= packSize;
+            
+            // Update lastPackLinks for Inventory display
+            gameState.lastPackLinks = collectedUrlsInPack;
+            
+            saveGame();
+            updateUI();
+            updateSaveStatus(`ACQUIRED ${linksToCollect} NEW LINKS!`, 'var(--color-accent-1)');
+        }
+
+        /** Opens the link input modal for a specific character (ADMIN VIEW) */
+        function openLinkInputModal(charName) {
+            gameState.currentViewCharName = charName;
+            const char = gameState.characters[charName];
+            
+            document.getElementById('modal-char-name').textContent = charName;
+            
+            const linksTextarea = document.getElementById('link-input-textarea');
+            linksTextarea.value = char.links.map(l => l.url).join('\n');
+            
+            document.getElementById('link-input-modal').style.display = 'flex';
+        }
+        
+        /** Opens the link collection view for a specific character (BROWSING VIEW) */
+        function openLinkCollectionView(charName) {
+            gameState.currentViewCharName = charName;
+            const char = gameState.characters[charName];
+            const modal = document.getElementById('link-collection-modal');
+            const gallery = document.getElementById('link-collection-gallery');
+            gallery.innerHTML = '';
+            
+            const totalLinks = char.links.length;
+            const collectedLinks = char.links.filter(l => l.collected).length;
+
+            document.getElementById('collection-char-name').textContent = charName;
+            document.getElementById('collection-total-links').textContent = totalLinks;
+            document.getElementById('collection-collected-links').textContent = collectedLinks;
+
+            char.links.forEach(link => {
+                const item = createLinkGalleryItem(link);
+                // Clear the 'new' status immediately after viewing in the collection
+                link.new = false; 
+                gallery.appendChild(item);
+            });
+            
+            modal.style.display = 'flex';
+            saveGame(); 
+        }
+        
+        /** Helper function to create a link item (used in collection and pack display) */
+        function createLinkGalleryItem(link) {
+            const item = document.createElement('div');
+            item.className = `link-item ${link.collected ? 'collected' : ''}`; 
+            item.onclick = () => openLargeImage(link.url);
+            
+            const img = document.createElement('img');
+            img.src = link.url;
+            img.alt = 'Link Image';
+
+            if (!link.collected) {
+                img.style.filter = 'grayscale(100%) blur(3px)';
+                img.style.opacity = 0.5;
+            }
+            
+            if (link.new) {
+                const newTag = document.createElement('span');
+                newTag.className = 'new-tag';
+                newTag.textContent = 'NEW';
+                item.appendChild(newTag);
+            }
+
+            item.appendChild(img);
+            return item;
+        }
+
+        /** Parses links from the textarea and updates character data */
+        function parseLinks() {
+            const charName = gameState.currentViewCharName;
+            if (!charName) return;
+
+            const linksTextarea = document.getElementById('link-input-textarea');
+            const newUrls = linksTextarea.value.split('\n')
+                .map(url => url.trim())
+                .filter(url => url.length > 0);
+            
+            const char = gameState.characters[charName];
+            
+            char.links = newUrls.map(url => {
+                const existingLink = char.links.find(l => l.url === url);
+                if (existingLink) {
+                    return existingLink; 
+                } else {
+                    return { url: url, collected: false, new: false, favorite: false };
+                }
+            });
+            
+            document.getElementById('link-input-modal').style.display = 'none';
+            openLinkCollectionView(charName);
+            
+            saveGame();
+            updateUI();
+        }
+        
+        /** Toggles favorite status for a link */
+        function toggleFavorite(event) {
+            event.stopPropagation(); 
+            
+            const imgEl = document.getElementById('large-image');
+            const url = imgEl.src;
+            let isFavorite = false;
+
+            for (const name in gameState.characters) {
+                const char = gameState.characters[name];
+                const link = char.links.find(l => l.url === url);
+                if (link) {
+                    link.favorite = !link.favorite;
+                    link.new = false; 
+                    isFavorite = link.favorite;
+                    break;
+                }
+            }
+            
+            // Also check and update the link in the lastPackLinks if it's there
+            const packLink = gameState.lastPackLinks.find(l => l.url === url);
+            if (packLink) {
+                packLink.favorite = isFavorite;
+                packLink.new = false;
+            }
+
+            document.getElementById('favorite-button').textContent = isFavorite ? '&#9733; UNFAVORITE' : '&#11088; FAVORITE';
+            
+            saveGame();
+            updateUI(); 
+        }
+
+        // --- UI Rendering Functions ---
+
+        /** Updates the main level/XP bar and next unlock display */
+        function updateXPBar() {
+            const xpNeeded = XP_FORMULA(gameState.level);
+            const progress = (gameState.currentXP / xpNeeded) * 100;
+            
+            document.getElementById('current-level').textContent = gameState.level;
+            document.getElementById('current-xp').textContent = gameState.currentXP;
+            document.getElementById('xp-to-next').textContent = xpNeeded;
+            
+            const progressFill = document.getElementById('progress-fill');
+            progressFill.style.width = `${Math.min(100, progress)}%`;
+            document.getElementById('progress-text').textContent = `${Math.min(100, progress).toFixed(1)}%`;
+            
+            // Next Unlocks
+            const nextLevel = gameState.level + 1;
+            document.getElementById('next-level').textContent = nextLevel;
+            
+            const nextUnlocks = Object.keys(gameState.characters)
+                .filter(name => gameState.characters[name].unlockLevel === nextLevel);
+                
+            const profilesContainer = document.getElementById('next-unlock-profiles');
+            profilesContainer.innerHTML = '';
+            
+            if (nextUnlocks.length > 0) {
+                nextUnlocks.forEach(name => {
+                    const img = document.createElement('img');
+                    img.src = generateProfileUrl(name);
+                    img.alt = name;
+                    profilesContainer.appendChild(img);
+                });
+            } else {
+                profilesContainer.innerHTML = '<span>// NO KNOWN UNLOCKS</span>';
+            }
+        }
+        
+        /** Renders the character collection grids and favorites */
+        function renderCollection() {
+            const activeTab = document.querySelector('.tab-button.active').id.replace('-tab', '');
+            const sortKey = gameState.sort[activeTab] ? gameState.sort[activeTab].split('_')[0] : 'level';
+            const sortOrder = gameState.sort[activeTab] ? gameState.sort[activeTab].split('_')[1] : 'asc';
+            const filterText = gameState.filter[activeTab] || '';
+
+            const charactersArray = Object.keys(gameState.characters).map(name => ({
+                name: name,
+                ...gameState.characters[name],
+                isUnlocked: gameState.characters[name].unlockLevel <= gameState.level,
+                collectedLinks: gameState.characters[name].links.filter(l => l.collected).length,
+                totalLinks: gameState.characters[name].links.length
+            }));
+            
+            const filteredChars = charactersArray.filter(c => 
+                c.name.toLowerCase().includes(filterText.toLowerCase())
+            );
+            
+            filteredChars.sort((a, b) => {
+                let valA, valB;
+                switch (sortKey) {
+                    case 'name':
+                        valA = a.name.toLowerCase();
+                        valB = b.name.toLowerCase();
+                        break;
+                    case 'level':
+                        valA = a.unlockLevel;
+                        valB = b.unlockLevel;
+                        break;
+                    case 'links':
+                        valA = a.collectedLinks / (a.totalLinks || 1);
+                        valB = b.collectedLinks / (b.totalLinks || 1);
+                        break;
+                    default:
+                        valA = a.unlockLevel;
+                        valB = b.unlockLevel;
+                }
+                
+                if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
+                if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
+                return 0;
+            });
+            
+            const unlocked = filteredChars.filter(c => c.isUnlocked);
+            const locked = filteredChars.filter(c => !c.isUnlocked);
+            
+            renderGrid(unlocked, 'unlocked-grid', false);
+            renderGrid(locked, 'locked-grid', true);
+            renderSortFilterControls('unlocked', unlocked.length);
+            renderSortFilterControls('locked', locked.length);
+            renderFavorites();
+            renderLastPack(); // Render the last opened pack links
+        }
+
+        /** Helper to render the actual character grid */
+        function renderGrid(chars, elementId, isLocked) {
+            const grid = document.getElementById(elementId);
+            grid.innerHTML = '';
+            
+            chars.forEach(char => {
+                const card = document.createElement('div');
+                card.className = `character-card ${isLocked ? 'locked' : ''}`;
+                card.setAttribute('data-name', char.name);
+                
+                card.onclick = () => openLinkCollectionView(char.name);
+
+                const profileUrl = generateProfileUrl(char.name);
+                
+                card.innerHTML = `
+                    <img src="${profileUrl}" alt="${char.name} Profile">
+                    <p><strong>${char.name}</strong></p>
+                    <p>Lvl ${char.unlockLevel}</p>
+                    <p class="link-count">${char.collectedLinks} / ${char.totalLinks} Links</p>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+        
+        /** Renders the links from the last opened pack in the Inventory */
+        function renderLastPack() {
+            const gallery = document.getElementById('last-pack-gallery');
+            gallery.innerHTML = '';
+            
+            if (gameState.lastPackLinks.length === 0) {
+                gallery.innerHTML = '<p style="font-size: 0.9em; color: var(--color-text);">Open a pack to view new downloads.</p>';
+                return;
+            }
+            
+            gameState.lastPackLinks.forEach(link => {
+                const item = createLinkGalleryItem(link);
+                gallery.appendChild(item);
+            });
+        }
+
+        /** Renders the sort and filter controls */
+        function renderSortFilterControls(tabKey, count) {
+            const container = document.getElementById(`${tabKey}-controls`);
+            container.innerHTML = `
+                <span>// ${tabKey.toUpperCase()} - FOUND: ${count}</span>
+                <select onchange="handleSort('${tabKey}', this.value)">
+                    <option value="level_asc">Sort by Level (Asc)</option>
+                    <option value="level_desc">Sort by Level (Desc)</option>
+                    <option value="name_asc">Sort by Name (A-Z)</option>
+                    <option value="name_desc">Sort by Name (Z-A)</option>
+                    <option value="links_desc">Sort by Links (Most)</option>
+                    <option value="links_asc">Sort by Links (Least)</option>
+                </select>
+                <input type="text" placeholder="Filter by name..." value="${gameState.filter[tabKey] || ''}" oninput="handleFilter('${tabKey}', this.value)">
+            `;
+            container.querySelector('select').value = gameState.sort[tabKey] || 'level_asc';
+        }
+
+        /** Handles sorting */
+        function handleSort(tabKey, value) {
+            gameState.sort[tabKey] = value;
+            updateUI();
+        }
+
+        /** Handles filtering */
+        function handleFilter(tabKey, value) {
+            gameState.filter[tabKey] = value;
+            renderCollection();
+        }
+
+        /** Renders the favorited links */
+        function renderFavorites() {
+            const gallery = document.getElementById('favorites-gallery');
+            gallery.innerHTML = '';
+            
+            const favorites = [];
+            for (const name in gameState.characters) {
+                gameState.characters[name].links.forEach(link => {
+                    if (link.favorite) {
+                        favorites.push(link);
+                    }
+                });
+            }
+            
+            favorites.forEach(link => {
+                const item = createLinkGalleryItem(link);
+                gallery.appendChild(item);
+            });
+            
+            if (favorites.length === 0) {
+                gallery.innerHTML = '<p>No links marked as favorite.</p>';
+            }
+        }
+        
+        /** Opens the large image modal */
+        function openLargeImage(url) {
+            const modal = document.getElementById('image-view-modal');
+            const img = document.getElementById('large-image');
+            const favButton = document.getElementById('favorite-button');
+            
+            img.src = url;
+            
+            let isFavorite = false;
+            let linkFound = false;
+            
+            // Check all character links
+            for (const name in gameState.characters) {
+                const link = gameState.characters[name].links.find(l => l.url === url);
+                if (link) {
+                    isFavorite = link.favorite;
+                    link.new = false; 
+                    linkFound = true;
+                    break;
+                }
+            }
+            
+            // Also check and update the link in the lastPackLinks if it's there
+            const packLink = gameState.lastPackLinks.find(l => l.url === url);
+            if (packLink) {
+                 packLink.new = false;
+                 isFavorite = packLink.favorite; // Ensure button shows correct state
+                 linkFound = true;
+            }
+
+            if(linkFound) {
+                favButton.textContent = isFavorite ? '&#9733; UNFAVORITE' : '&#11088; FAVORITE';
+                modal.style.display = 'flex';
+                saveGame(); 
+            }
+        }
+        
+        /** Closes the large image modal */
+        function closeLargeImage(event) {
+            if (event.target.id === 'image-view-modal') {
+                document.getElementById('image-view-modal').style.display = 'none';
+                updateUI(); 
+            }
+        }
+
+
+        // --- Character Management (Editor) ---
+        
+        function toggleCharEditor() {
+            const editor = document.getElementById('char-editor-overlay');
+            const namesInput = document.getElementById('char-names-input');
+            
+            namesInput.value = Object.keys(gameState.characters).join('\n');
+            
+            editor.style.display = 'flex';
+        }
+        
+        /** * Parses character names, handling both ADDITION and DELETION */
+        function parseCharNames() {
+            const namesTextarea = document.getElementById('char-names-input');
+            const rawNames = namesTextarea.value.split('\n')
+                .map(name => name.trim())
+                .filter(name => name.length > 0);
+            
+            const newUniqueNames = [...new Set(rawNames)];
+            const oldNames = Object.keys(gameState.characters);
+
+            let changed = false;
+
+            // 1. Deletion Check
+            const namesToDelete = oldNames.filter(name => !newUniqueNames.includes(name));
+            namesToDelete.forEach(name => {
+                delete gameState.characters[name];
+                changed = true;
+            });
+
+            // 2. Addition Check
+            const namesToAdd = newUniqueNames.filter(name => !oldNames.includes(name));
+            if (namesToAdd.length > 0) {
+                generateCharUnlockLevels(namesToAdd, true); 
+                changed = true;
+            }
+            
+            document.getElementById('char-editor-overlay').style.display = 'none';
+            
+            if (changed) {
+                saveGame();
+                updateUI();
+                alert(`Character list updated. Deleted: ${namesToDelete.length}, Added: ${namesToAdd.length}`);
+            }
+        }
+
+
+        // --- Tab Control ---
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            document.getElementById(`${tab}-content`).style.display = 'block';
+            
+            renderCollection(); 
+        }
+
+        // --- Data Persistence ---
+
+        function saveGame() {
+            try {
+                const data = JSON.stringify(gameState);
+                localStorage.setItem('cyberpunkLevelGame', data);
+                updateSaveStatus('DATA SAVED', 'var(--color-accent-1)');
+            } catch (e) {
+                updateSaveStatus('SAVE ERROR', 'var(--color-accent-2)');
+                console.error("Could not save game state:", e);
+            }
+        }
+
+        function loadGame() {
+            try {
+                const data = localStorage.getItem('cyberpunkLevelGame');
+                if (data) {
+                    gameState = JSON.parse(data);
+                    // Ensure defaults for new fields
+                    gameState.sort = gameState.sort || { unlocked: 'level_asc', locked: 'level_asc' };
+                    gameState.filter = gameState.filter || { unlocked: '', locked: '' };
+                    gameState.lastPackLinks = gameState.lastPackLinks || []; 
+                    updateUI();
+                    updateSaveStatus('DATA LOADED', 'var(--color-accent-1)');
+                } else {
+                    updateSaveStatus('NO SAVE DATA FOUND', 'var(--color-accent-2)');
+                }
+            } catch (e) {
+                updateSaveStatus('LOAD ERROR', 'var(--color-accent-2)');
+                console.error("Could not load game state:", e);
+            }
+        }
+        
+        function resetGame() {
+            if (confirm("WARNING: All progress will be lost. Proceed with FACTORY RESET?")) {
+                localStorage.removeItem('cyberpunkLevelGame');
+                gameState = {
+                    level: 1,
+                    currentXP: 0,
+                    inventoryPacks: 0,
+                    currentViewCharName: null,
+                    sort: { unlocked: 'level_asc', locked: 'level_asc' },
+                    filter: { unlocked: '', locked: '' },
+                    characters: {},
+                    lastPackLinks: []
+                };
+                // Initial character setup with new random distribution logic
+                generateCharUnlockLevels(["John Doe", "Jane Smith", "Viper Max", "Kira Neon", "Ryu Blade"]);
+                updateSaveStatus('SYSTEM RESET', 'var(--color-accent-2)');
+            }
+        }
+        
+        function updateSaveStatus(message, color) {
+            const statusEl = document.getElementById('save-status');
+            statusEl.textContent = `// ${message}`;
+            statusEl.style.color = color;
+            setTimeout(() => statusEl.textContent = '', 3000);
+        }
+
+        // --- Initialization ---
+
+        function updateUI() {
+            updateXPBar();
+            renderCollection();
+            document.getElementById('pack-count').textContent = gameState.inventoryPacks;
+        }
+
+        window.onload = () => {
+            loadGame();
+            if (Object.keys(gameState.characters).length === 0) {
+                // Initial character setup with new random distribution logic
+                generateCharUnlockLevels(["John Doe", "Jane Smith", "Viper Max", "Kira Neon", "Ryu Blade"]);
+            }
+        };
+        
+        // Expose functions globally
+        window.addXP = addXP;
+        window.saveGame = saveGame;
+        window.loadGame = loadGame;
+        window.resetGame = resetGame;
+        window.toggleCharEditor = toggleCharEditor;
+        window.parseCharNames = parseCharNames;
+        window.switchTab = switchTab;
+        window.parseLinks = parseLinks;
+        window.openLinkInputModal = openLinkInputModal;
+        window.openLinkCollectionView = openLinkCollectionView; 
+        window.openPack = openPack;
+        window.openLargeImage = openLargeImage;
+        window.closeLargeImage = closeLargeImage;
+        window.toggleFavorite = toggleFavorite;
+        window.handleSort = handleSort;
+        window.handleFilter = handleFilter;
+        window.updateSaveStatus = updateSaveStatus;
+        window.createLinkGalleryItem = createLinkGalleryItem;
+    </script>
+</body>
+</html>
